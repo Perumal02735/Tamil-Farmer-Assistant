@@ -6,7 +6,7 @@ import { Map, MapPin, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface StateMapProps {
-  selectedState: State |null;
+  selectedState: State | null;
   selectedDistrict: District | null;
   onStateSelect: (state: State) => void;
   onDistrictSelect: (district: District) => void;
@@ -23,11 +23,15 @@ export default function StateMap({
   const [isStateDropdownOpen, setIsStateDropdownOpen] = useState(false);
   const [isDistrictDropdownOpen, setIsDistrictDropdownOpen] = useState(false);
 
-  const getStateDisplayName = (state: State) => {
+  // ✅ FIXED: handle null safely
+  const getStateDisplayName = (state: State | null) => {
+    if (!state) return '';
     return language === 'ta' ? state.nameTamil : state.name;
   };
 
-  const getDistrictDisplayName = (district: District) => {
+  // ✅ FIXED: handle null safely
+  const getDistrictDisplayName = (district: District | null) => {
+    if (!district) return '';
     return language === 'ta' ? district.nameTamil : district.name;
   };
 
@@ -38,6 +42,7 @@ export default function StateMap({
         <label className="block text-sm font-medium mb-2 text-foreground">
           {language === 'ta' ? 'மாநிலம்' : language === 'hi' ? 'राज्य' : 'State'}
         </label>
+
         <button
           onClick={() => setIsStateDropdownOpen(!isStateDropdownOpen)}
           className="w-full flex items-center justify-between px-4 py-3 bg-card border border-input rounded-lg hover:bg-accent transition-colors"
@@ -45,10 +50,19 @@ export default function StateMap({
           <div className="flex items-center gap-3">
             <Map className="w-5 h-5 text-primary" />
             <span className="font-medium">
-              {selectedState ? getStateDisplayName(selectedState) : (language === 'ta' ? 'மாநிலம் தேர்வு செய்யவும்' : 'Select State')}
+              {selectedState
+                ? getStateDisplayName(selectedState)
+                : (language === 'ta'
+                    ? 'மாநிலம் தேர்வு செய்யவும்'
+                    : 'Select State')}
             </span>
           </div>
-          <ChevronDown className={cn('w-4 h-4 transition-transform', isStateDropdownOpen && 'rotate-180')} />
+          <ChevronDown
+            className={cn(
+              'w-4 h-4 transition-transform',
+              isStateDropdownOpen && 'rotate-180'
+            )}
+          />
         </button>
 
         {isStateDropdownOpen && (
@@ -81,17 +95,29 @@ export default function StateMap({
           <label className="block text-sm font-medium mb-2 text-foreground">
             {language === 'ta' ? 'மாவட்டம்' : language === 'hi' ? 'जिला' : 'District'}
           </label>
+
           <button
-            onClick={() => setIsDistrictDropdownOpen(!isDistrictDropdownOpen)}
+            onClick={() =>
+              setIsDistrictDropdownOpen(!isDistrictDropdownOpen)
+            }
             className="w-full flex items-center justify-between px-4 py-3 bg-card border border-input rounded-lg hover:bg-accent transition-colors"
           >
             <div className="flex items-center gap-3">
               <MapPin className="w-5 h-5 text-primary" />
               <span className="font-medium">
-                {selectedDistrict ? getDistrictDisplayName(selectedDistrict) : (language === 'ta' ? 'மாவட்டம் தேர்வு செய்யவும்' : 'Select District')}
+                {selectedDistrict
+                  ? getDistrictDisplayName(selectedDistrict)
+                  : (language === 'ta'
+                      ? 'மாவட்டம் தேர்வு செய்யவும்'
+                      : 'Select District')}
               </span>
             </div>
-            <ChevronDown className={cn('w-4 h-4 transition-transform', isDistrictDropdownOpen && 'rotate-180')} />
+            <ChevronDown
+              className={cn(
+                'w-4 h-4 transition-transform',
+                isDistrictDropdownOpen && 'rotate-180'
+              )}
+            />
           </button>
 
           {isDistrictDropdownOpen && (
@@ -128,24 +154,44 @@ export default function StateMap({
               {getDistrictDisplayName(selectedDistrict)}, {getStateDisplayName(selectedState)}
             </span>
           </div>
+
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span className="text-muted-foreground">
-                {language === 'ta' ? 'மண் வகை' : language === 'hi' ? 'मिट्टी का प्रकार' : 'Soil Type'}:
+                {language === 'ta'
+                  ? 'மண் வகை'
+                  : language === 'hi'
+                  ? 'मिट्टी का प्रकार'
+                  : 'Soil Type'}:
               </span>
-              <p className="font-medium mt-1">{selectedDistrict.soilType.join(', ')}</p>
+              <p className="font-medium mt-1">
+                {selectedDistrict.soilType.join(', ')}
+              </p>
             </div>
+
             <div>
               <span className="text-muted-foreground">
-                {language === 'ta' ? 'ஆண்டு மழை' : language === 'hi' ? 'वार्षिक वर्षा' : 'Annual Rainfall'}:
+                {language === 'ta'
+                  ? 'ஆண்டு மழை'
+                  : language === 'hi'
+                  ? 'वार्षिक वर्षा'
+                  : 'Annual Rainfall'}:
               </span>
-              <p className="font-medium mt-1">{selectedDistrict.rainfall} mm</p>
+              <p className="font-medium mt-1">
+                {selectedDistrict.rainfall} mm
+              </p>
             </div>
           </div>
+
           <div>
             <span className="text-muted-foreground text-sm">
-              {language === 'ta' ? 'முக்கிய பயிர்கள்' : language === 'hi' ? 'प्रमुख फसलें' : 'Major Crops'}:
+              {language === 'ta'
+                ? 'முக்கிய பயிர்கள்'
+                : language === 'hi'
+                ? 'प्रमुख फसलें'
+                : 'Major Crops'}:
             </span>
+
             <div className="flex flex-wrap gap-2 mt-2">
               {selectedDistrict.majorCrops.map((crop) => (
                 <span
